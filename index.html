@@ -1,0 +1,1662 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Voice Translator</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f0f4fc;
+  color: #26344d;
+  font-family: "Malgun Gothic", Arial, sans-serif;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 25px;
+}
+
+header {
+  text-align: center;
+  padding: 20px 0 30px;
+}
+
+h1 {
+  font-size: 32px;
+  margin: 10px 0;
+}
+
+h2 {
+  font-size: 17px;
+  margin: 0 0 18px;
+}
+
+p {
+  font-size: 13px;
+  color: #75839a;
+  line-height: 1.7;
+}
+
+.card {
+  background: white;
+  border: 1px solid #e0e6ef;
+  border-radius: 18px;
+  padding: 24px;
+  margin-bottom: 18px;
+  box-shadow: 0 5px 20px #24344d08;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  font-size: 14px;
+}
+
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 12px 17px;
+  background: #edf1fa;
+  color: #40516e;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(.95);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.primary, .active {
+  background: #4565df;
+  color: white;
+}
+
+.danger {
+  background: #fff0f1;
+  color: #bf4050;
+}
+
+input[type=password],
+input[type=text],
+input[type=url],
+select,
+textarea {
+  border: 1px solid #d9e0ec;
+  border-radius: 10px;
+  padding: 13px;
+  background: #fafbfe;
+  color: #26344d;
+}
+
+.field {
+  flex: 1;
+  min-width: 160px;
+}
+
+.full {
+  width: 100%;
+}
+
+select {
+  flex: 1;
+}
+
+textarea {
+  width: 100%;
+  height: 210px;
+  resize: vertical;
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.badge {
+  display: inline-block;
+  background: #e4edfc;
+  color: #4565df;
+  padding: 8px 16px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.status {
+  background: #f3f6fc;
+  padding: 13px;
+  border-radius: 10px;
+  margin-top: 13px;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.error {
+  background: #fff0f0;
+  color: #be4050;
+}
+
+.success {
+  background: #edf8f0;
+  color: #21804d;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.metric {
+  background: #f5f7fc;
+  border-radius: 12px;
+  padding: 18px;
+}
+
+.metric span {
+  font-size: 12px;
+  color: #75839a;
+}
+
+.metric strong {
+  display: block;
+  font-size: 25px;
+  color: #4565df;
+  margin-top: 8px;
+}
+
+.track {
+  height: 10px;
+  background: #e5eaf3;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 16px;
+}
+
+#usageBar {
+  width: 0;
+  height: 100%;
+  background: #4565df;
+  transition: width .4s;
+}
+
+.langs button {
+  flex: 1;
+}
+
+.micbox {
+  text-align: center;
+  padding: 25px 0 12px;
+}
+
+.mic {
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: #4565df;
+  color: white;
+  font-size: 32px;
+}
+
+.recording {
+  background: #e44860;
+  animation: pulse 1.2s infinite;
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 16px #e4486022;
+  }
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.label {
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.wide {
+  width: 100%;
+  margin-top: 16px;
+  padding: 15px;
+}
+
+.history-item {
+  border-top: 1px solid #e1e6ef;
+  padding: 13px 0;
+  font-size: 13px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+details {
+  margin: 15px 0;
+  font-size: 13px;
+}
+
+summary {
+  cursor: pointer;
+}
+
+label {
+  font-size: 13px;
+}
+
+@media(max-width: 650px) {
+  main {
+    padding: 12px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .panels {
+    grid-template-columns: 1fr;
+  }
+
+  h1 {
+    font-size: 25px;
+  }
+
+  .metric {
+    padding: 10px;
+  }
+
+  .metric strong {
+    font-size: 17px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<header>
+  <div style="font-size:42px">🌐</div>
+  <h1>AI Voice Translator</h1>
+  <p>한국어 · English · 日本語</p>
+  <span class="badge" id="mode">무료 번역 모드</span>
+</header>
+
+<!-- API 설정 -->
+
+<section class="card">
+
+  <h2>⚙️ DeepL API 설정</h2>
+
+  <div class="row">
+
+    <input
+      id="apiKey"
+      class="field"
+      type="password"
+      placeholder="DeepL API 키를 입력하세요"
+      autocomplete="off"
+      spellcheck="false">
+
+    <button id="showKey">표시</button>
+
+    <button class="primary" id="checkKey">
+      API 연결 확인
+    </button>
+
+    <button id="saveKey">저장</button>
+
+    <button class="danger" id="deleteKey">삭제</button>
+
+  </div>
+
+  <p>DeepL Free / Pro API 자동 구분</p>
+
+  <details>
+    <summary>고급 설정 — API 서버 연결</summary>
+
+    <p>
+      DeepL 연결을 위해 본인이 관리하는
+      HTTPS 중간 서버 주소를 입력하세요.
+      GitHub Pages 단독으로는 DeepL 직접 호출이 제한됩니다.
+    </p>
+
+    <input
+      id="proxyUrl"
+      class="full"
+      type="url"
+      placeholder="https://your-worker.workers.dev">
+
+  </details>
+
+  <label>
+    <input type="checkbox" id="fallback">
+    DeepL 오류 발생 시 MyMemory 무료 번역으로 전환 허용
+  </label>
+
+  <div class="status" id="apiStatus">
+    API 키 없이도 무료 번역을 사용할 수 있습니다.
+  </div>
+
+  <div class="metrics">
+
+    <div class="metric">
+      <span>전체 사용 한도</span>
+      <strong id="limit">—</strong>
+    </div>
+
+    <div class="metric">
+      <span>사용한 문자</span>
+      <strong id="used">—</strong>
+    </div>
+
+    <div class="metric">
+      <span>잔여 문자</span>
+      <strong id="remaining">—</strong>
+    </div>
+
+  </div>
+
+  <div class="track">
+    <div id="usageBar"></div>
+  </div>
+
+  <p id="usagePercent">API 사용량 미확인</p>
+
+</section>
+
+<!-- 음성 인식 -->
+
+<section class="card">
+
+  <h2>🎙️ 음성 인식 언어</h2>
+
+  <div class="row langs">
+
+    <button class="active" data-lang="KO">
+      🇰🇷 한국어
+    </button>
+
+    <button data-lang="EN">
+      🇺🇸 English
+    </button>
+
+    <button data-lang="JA">
+      🇯🇵 日本語
+    </button>
+
+  </div>
+
+  <div class="micbox">
+
+    <button class="mic" id="micButton"
+      aria-label="음성 인식 시작 또는 종료">
+      🎙
+    </button>
+
+    <p id="micStatus">
+      마이크를 눌러 말씀하세요.
+    </p>
+
+    <button id="micPermission">
+      마이크 권한 확인
+    </button>
+
+  </div>
+
+  <div class="status" id="interimText">
+    실시간 음성 인식 결과가 표시됩니다.
+  </div>
+
+  <p>
+    음성 인식 종료 후 자동으로 번역합니다.
+    Chrome 브라우저 사용을 권장합니다.
+  </p>
+
+</section>
+
+<!-- 번역 화면 -->
+
+<section class="card">
+
+  <h2>💬 AI 다국어 번역</h2>
+
+  <div class="row">
+
+    <select id="sourceLang">
+      <option value="KO">🇰🇷 한국어</option>
+      <option value="EN">🇺🇸 영어</option>
+      <option value="JA">🇯🇵 일본어</option>
+    </select>
+
+    <button id="swapLang">⇄</button>
+
+    <select id="targetLang">
+      <option value="EN">🇺🇸 영어</option>
+      <option value="KO">🇰🇷 한국어</option>
+      <option value="JA">🇯🇵 일본어</option>
+    </select>
+
+  </div>
+
+  <div class="panels">
+
+    <div>
+
+      <div class="label">원문</div>
+
+      <textarea
+        id="sourceText"
+        placeholder="번역할 내용을 입력하거나 말씀하세요.">
+      </textarea>
+
+      <div class="row">
+
+        <button id="sampleText">예제 입력</button>
+
+        <button id="speakSource">🔊 듣기</button>
+
+        <button class="danger" id="clearText">
+          초기화
+        </button>
+
+      </div>
+
+    </div>
+
+    <div>
+
+      <div class="label">번역 결과</div>
+
+      <textarea
+        id="translatedText"
+        placeholder="번역 결과가 표시됩니다."
+        readonly></textarea>
+
+      <div class="row">
+
+        <button id="speakTarget">🔊 듣기</button>
+
+        <button id="copyText">복사</button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <button class="primary wide" id="translateButton">
+    번역하기
+  </button>
+
+  <div class="status" id="translateStatus">
+    번역 대기 중
+  </div>
+
+</section>
+
+<!-- 번역 기록 -->
+
+<section class="card">
+
+  <div class="row"
+       style="justify-content:space-between">
+
+    <h2>📋 번역 기록</h2>
+
+    <button class="danger" id="clearHistory">
+      기록 삭제
+    </button>
+
+  </div>
+
+  <div id="historyList">
+    아직 번역 기록이 없습니다.
+  </div>
+
+</section>
+
+<footer style="text-align:center">
+
+  <p>
+    AI Voice Translator · GitHub Pages Edition
+  </p>
+
+  <p>
+    번역 및 음성 인식 과정에서 외부 서비스로
+    입력 데이터가 전송될 수 있습니다.
+  </p>
+
+</footer>
+
+</main>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const LOCALES = {
+  KO: "ko-KR",
+  EN: "en-US",
+  JA: "ja-JP"
+};
+
+const SAMPLES = {
+  KO: "안녕하세요. 오늘 만나서 반갑습니다.",
+  EN: "Hello. It is nice to meet you today.",
+  JA: "こんにちは。今日はお会いできて嬉しいです。"
+};
+
+let busy = false;
+let recognition = null;
+let checkingMic = false;
+let silenceTimer = null;
+let history = [];
+
+// ================================
+// 상태 메시지
+// ================================
+
+function status(id, message, type = "") {
+  $(id).textContent = message;
+  $(id).className = "status " + type;
+}
+
+function setMode(message) {
+  $("mode").textContent = message;
+}
+
+function lock(value) {
+  busy = value;
+
+  [
+    "apiKey", "proxyUrl", "checkKey",
+    "saveKey", "deleteKey", "fallback",
+    "translateButton", "sourceLang",
+    "targetLang", "swapLang", "sampleText",
+    "clearText", "micButton", "micPermission"
+  ].forEach(id => {
+    $(id).disabled = value;
+  });
+
+  $("sourceText").readOnly = value;
+}
+
+// ================================
+// API 키 저장 및 삭제
+// ================================
+
+$("showKey").onclick = () => {
+  const hidden = $("apiKey").type === "password";
+
+  $("apiKey").type = hidden ? "text" : "password";
+
+  $("showKey").textContent =
+    hidden ? "숨기기" : "표시";
+};
+
+function resetUsage() {
+  ["limit", "used", "remaining"].forEach(id => {
+    $(id).textContent = "—";
+  });
+
+  $("usageBar").style.width = "0%";
+
+  $("usagePercent").textContent =
+    "API 사용량 미확인";
+
+  setMode(
+    $("apiKey").value.trim()
+      ? "DeepL 연결 미확인"
+      : "무료 번역 모드"
+  );
+}
+
+$("apiKey").oninput = resetUsage;
+$("proxyUrl").oninput = resetUsage;
+
+$("saveKey").onclick = () => {
+
+  const key = $("apiKey").value.trim();
+
+  if (!key) {
+    return status(
+      "apiStatus",
+      "API 키를 입력하세요.",
+      "error"
+    );
+  }
+
+  if (!confirm(
+    "API 키를 암호화하지 않고 현재 브라우저에 저장할까요?"
+  )) return;
+
+  try {
+
+    localStorage.setItem(
+      "translator_deepl_key", key
+    );
+
+    localStorage.setItem(
+      "translator_proxy_url",
+      $("proxyUrl").value.trim()
+    );
+
+    status(
+      "apiStatus",
+      "API 설정이 저장되었습니다.",
+      "success"
+    );
+
+  } catch (e) {
+
+    status(
+      "apiStatus",
+      "브라우저 저장소 접근이 제한되었습니다.",
+      "error"
+    );
+  }
+};
+
+$("deleteKey").onclick = () => {
+
+  $("apiKey").value = "";
+  resetUsage();
+
+  try {
+
+    localStorage.removeItem(
+      "translator_deepl_key"
+    );
+
+    status(
+      "apiStatus",
+      "API 키가 삭제되었습니다.",
+      "success"
+    );
+
+  } catch (e) {
+
+    status(
+      "apiStatus",
+      "저장된 API 키 삭제 여부를 확인할 수 없습니다.",
+      "error"
+    );
+  }
+};
+
+try {
+
+  $("apiKey").value =
+    localStorage.getItem("translator_deepl_key") || "";
+
+  $("proxyUrl").value =
+    localStorage.getItem("translator_proxy_url") || "";
+
+} catch (e) {}
+
+$("sourceText").value = "";
+
+resetUsage();
+
+// ================================
+// API 통신
+// ================================
+
+const ERROR_MESSAGES = {
+  400: "잘못된 API 요청입니다.",
+  401: "API 인증에 실패했습니다.",
+  403: "API 키 또는 사용 권한을 확인하세요.",
+  429: "API 요청 횟수 제한을 초과했습니다.",
+  456: "DeepL 사용량 한도를 초과했습니다.",
+  500: "서버 내부 오류입니다.",
+  503: "서버가 일시적으로 응답하지 않습니다."
+};
+
+async function request(url, options = {}) {
+
+  const controller = new AbortController();
+
+  const timer = setTimeout(
+    () => controller.abort(), 15000
+  );
+
+  try {
+
+    const response = await fetch(url, {
+      ...options,
+      signal: controller.signal,
+      redirect: "error"
+    });
+
+    if (!response.ok) {
+
+      throw new Error(
+        ERROR_MESSAGES[response.status] ||
+        "HTTP 오류: " + response.status
+      );
+    }
+
+    return await response.json();
+
+  } catch (e) {
+
+    if (e.name === "AbortError") {
+      throw new Error("서버 응답 시간이 초과되었습니다.");
+    }
+
+    if (e instanceof TypeError) {
+      throw new Error(
+        "네트워크 또는 CORS 연결 오류입니다."
+      );
+    }
+
+    throw e;
+
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// DeepL 중간 서버 호출
+// GitHub Pages에서 직접 DeepL API를 호출하지 않음
+
+async function callDeepL(action, payload = {}) {
+
+  const key = $("apiKey").value.trim();
+
+  const endpoint = $("proxyUrl").value.trim();
+
+  if (!key) {
+    throw new Error("API 키를 입력하세요.");
+  }
+
+  if (!endpoint) {
+    throw new Error(
+      "DeepL API 중간 서버 주소가 설정되지 않았습니다."
+    );
+  }
+
+  let url;
+
+  try {
+    url = new URL(endpoint);
+  } catch (e) {
+    throw new Error("올바른 서버 주소를 입력하세요.");
+  }
+
+  if (
+    url.protocol !== "https:" ||
+    url.username ||
+    url.password
+  ) {
+    throw new Error("안전한 HTTPS 서버 주소가 필요합니다.");
+  }
+
+  if (!confirm(
+    "본인이 관리하는 서버인지 확인하세요.\n" +
+    url.origin +
+    "\n이 서버로 API 키와 요청 데이터를 전송할까요?"
+  )) {
+
+    const error = new Error("서버 전송을 취소했습니다.");
+    error.cancelled = true;
+    throw error;
+  }
+
+  const data = await request(url.href, {
+
+    method: "POST",
+
+    headers: {
+      "Content-Type": "application/json"
+    },
+
+    body: JSON.stringify({
+      action: action,
+      key: key,
+      ...payload
+    })
+
+  });
+
+  if (data.success === false) {
+    throw new Error(
+      ERROR_MESSAGES[data.status] ||
+      "API 서버가 요청을 거부했습니다."
+    );
+  }
+
+  return data;
+}
+
+// ================================
+// DeepL API 사용량 확인
+// ================================
+
+function displayUsage(data) {
+
+  const used = data.character_count;
+  const limit = data.character_limit;
+
+  if (
+    typeof used !== "number" ||
+    typeof limit !== "number"
+  ) {
+    throw new Error("사용량 응답을 확인할 수 없습니다.");
+  }
+
+  $("used").textContent = used.toLocaleString();
+
+  $("limit").textContent = limit.toLocaleString();
+
+  $("remaining").textContent =
+    Math.max(0, limit - used).toLocaleString();
+
+  const percent = limit > 0
+    ? used / limit * 100
+    : 0;
+
+  $("usageBar").style.width =
+    Math.min(100, percent) + "%";
+
+  $("usagePercent").textContent =
+    limit > 0
+      ? percent.toFixed(2) + "% 사용"
+      : "사용 비율 산출 불가";
+}
+
+$("checkKey").onclick = async () => {
+
+  if (busy || recognition || checkingMic) return;
+
+  const key = $("apiKey").value.trim();
+
+  if (!key) {
+    return status(
+      "apiStatus",
+      "API 키를 입력하세요.",
+      "error"
+    );
+  }
+
+  lock(true);
+  resetUsage();
+
+  status("apiStatus", "DeepL 서버 연결 확인 중...");
+
+  try {
+
+    const data = await callDeepL("usage");
+
+    displayUsage(data);
+
+    const plan = key.endsWith(":fx")
+      ? "Free"
+      : "Pro";
+
+    setMode("DeepL " + plan + " 연결 성공");
+
+    status(
+      "apiStatus",
+      "실제 API 사용량 응답을 확인했습니다.",
+      "success"
+    );
+
+  } catch (e) {
+
+    setMode("DeepL 연결 미확인");
+
+    status(
+      "apiStatus",
+      "연결 실패: " + e.message,
+      "error"
+    );
+
+  } finally {
+    lock(false);
+  }
+};
+
+// ================================
+// 무료 번역 API
+// ================================
+
+async function translateFree(text, source, target) {
+
+  const encoder = new TextEncoder();
+
+  const chunks = [];
+
+  let current = "";
+  let bytes = 0;
+
+  for (const char of text) {
+
+    const size = encoder.encode(char).length;
+
+    if (bytes + size > 450) {
+
+      chunks.push(current);
+
+      current = "";
+      bytes = 0;
+    }
+
+    current += char;
+    bytes += size;
+  }
+
+  if (current) chunks.push(current);
+
+  if (chunks.length > 12) {
+    throw new Error(
+      "무료 번역 입력량이 너무 많습니다. 문장을 나누어 입력하세요."
+    );
+  }
+
+  const results = [];
+
+  for (const chunk of chunks) {
+
+    const url =
+      "https://api.mymemory.translated.net/get?q=" +
+      encodeURIComponent(chunk) +
+      "&langpair=" +
+      encodeURIComponent(
+        source.toLowerCase() +
+        "|" +
+        target.toLowerCase()
+      );
+
+    const data = await request(url);
+
+    if (
+      Number(data.responseStatus) !== 200 ||
+      typeof data.responseData?.translatedText !== "string"
+    ) {
+
+      throw new Error(
+        "무료 번역 서버 오류 또는 사용량 제한입니다."
+      );
+    }
+
+    results.push(data.responseData.translatedText);
+  }
+
+  return results.join(" ");
+}
+
+// ================================
+// 번역 실행
+// ================================
+
+async function translate() {
+
+  if (busy || recognition || checkingMic) return;
+
+  const text = $("sourceText").value.trim();
+  const source = $("sourceLang").value;
+  const target = $("targetLang").value;
+  const key = $("apiKey").value.trim();
+
+  if (!text) {
+    return status(
+      "translateStatus",
+      "번역할 내용을 입력하세요.",
+      "error"
+    );
+  }
+
+  if (source === target) {
+
+    $("translatedText").value = text;
+
+    return status(
+      "translateStatus",
+      "원문과 목표 언어가 동일합니다."
+    );
+  }
+
+  lock(true);
+
+  $("translateButton").textContent = "번역 중...";
+  $("translatedText").value = "";
+
+  status("translateStatus", "번역을 진행하고 있습니다.");
+
+  let result;
+  let engine = "MyMemory 무료 번역";
+  let reason = "";
+
+  const start = performance.now();
+
+  try {
+
+    if (key) {
+
+      try {
+
+        const data = await callDeepL("translate", {
+
+          text: [text],
+
+          source_lang: source,
+
+          target_lang:
+            target === "EN" ? "EN-US" : target
+
+        });
+
+        result = data.translations?.[0]?.text;
+
+        if (typeof result !== "string") {
+          throw new Error("번역 결과가 없습니다.");
+        }
+
+        engine = key.endsWith(":fx")
+          ? "DeepL Free"
+          : "DeepL Pro";
+
+      } catch (e) {
+
+        reason = e.message;
+
+        status("apiStatus", reason, "error");
+
+        resetUsage();
+
+        if (e.cancelled || !$("fallback").checked) {
+          throw e;
+        }
+
+        result = await translateFree(
+          text, source, target
+        );
+      }
+
+    } else {
+
+      result = await translateFree(
+        text, source, target
+      );
+    }
+
+    $("translatedText").value = result;
+
+    setMode(engine);
+
+    const elapsed =
+      ((performance.now() - start) / 1000).toFixed(1);
+
+    status(
+      "translateStatus",
+      "번역 완료 · " + engine + " · " + elapsed + "초" +
+      (reason ? " / 무료 전환 사유: " + reason : ""),
+      "success"
+    );
+
+    history.unshift({
+      text,
+      result,
+      engine,
+      source,
+      target
+    });
+
+    history = history.slice(0, 20);
+
+    renderHistory();
+
+    if (engine.startsWith("DeepL")) {
+
+      $("usagePercent").textContent =
+        "번역 후 사용량이 변경되었습니다. API 연결 확인으로 갱신하세요.";
+    }
+
+  } catch (e) {
+
+    status(
+      "translateStatus",
+      "번역 실패: " + e.message,
+      "error"
+    );
+
+  } finally {
+
+    lock(false);
+
+    $("translateButton").textContent = "번역하기";
+  }
+}
+
+$("translateButton").onclick = translate;
+
+// ================================
+// 마이크 권한 확인
+// ================================
+
+$("micPermission").onclick = async () => {
+
+  if (busy || recognition || checkingMic) return;
+
+  if (!window.isSecureContext) {
+
+    $("micStatus").textContent =
+      "HTTPS 환경에서 실행하세요.";
+
+    return;
+  }
+
+  if (!navigator.mediaDevices?.getUserMedia) {
+
+    $("micStatus").textContent =
+      "현재 브라우저에서 마이크 접근을 지원하지 않습니다.";
+
+    return;
+  }
+
+  checkingMic = true;
+
+  $("micPermission").disabled = true;
+  $("micButton").disabled = true;
+
+  try {
+
+    const stream =
+      await navigator.mediaDevices.getUserMedia({
+        audio: true
+      });
+
+    stream.getTracks().forEach(track => track.stop());
+
+    $("micStatus").textContent =
+      "마이크 접근 권한이 정상적으로 확인되었습니다.";
+
+  } catch (e) {
+
+    const messages = {
+
+      NotAllowedError:
+        "마이크 권한이 차단되었습니다. 주소창 왼쪽 사이트 설정에서 마이크를 허용하세요.",
+
+      NotFoundError:
+        "연결된 마이크를 찾을 수 없습니다.",
+
+      NotReadableError:
+        "마이크 장치에 접근할 수 없습니다. 다른 프로그램의 사용 여부를 확인하세요.",
+
+      SecurityError:
+        "현재 환경의 보안 정책에 의해 마이크가 제한되었습니다."
+    };
+
+    $("micStatus").textContent =
+      messages[e.name] || e.message;
+
+  } finally {
+
+    checkingMic = false;
+
+    $("micPermission").disabled = false;
+    $("micButton").disabled = false;
+  }
+};
+
+// ================================
+// 언어 선택
+// ================================
+
+function syncLanguages() {
+
+  document.querySelectorAll("[data-lang]")
+    .forEach(button => {
+
+      button.classList.toggle(
+        "active",
+        button.dataset.lang === $("sourceLang").value
+      );
+    });
+}
+
+function changeLanguage(lang) {
+
+  if (recognition || busy) return;
+
+  $("sourceLang").value = lang;
+
+  if ($("targetLang").value === lang) {
+
+    $("targetLang").value =
+      lang === "KO" ? "EN" : "KO";
+  }
+
+  $("translatedText").value = "";
+
+  syncLanguages();
+}
+
+document.querySelectorAll("[data-lang]")
+  .forEach(button => {
+
+    button.onclick = () =>
+      changeLanguage(button.dataset.lang);
+  });
+
+$("sourceLang").onchange = () => {
+
+  changeLanguage($("sourceLang").value);
+};
+
+$("targetLang").onchange = () => {
+
+  $("translatedText").value = "";
+};
+
+$("swapLang").onclick = () => {
+
+  if (recognition || busy) return;
+
+  const source = $("sourceLang").value;
+
+  const original = $("sourceText").value;
+
+  const translated = $("translatedText").value;
+
+  $("sourceLang").value = $("targetLang").value;
+  $("targetLang").value = source;
+
+  $("sourceText").value = translated;
+  $("translatedText").value = translated ? original : "";
+
+  syncLanguages();
+};
+
+// ================================
+// 음성 인식 STT
+// ================================
+
+function resetSilenceTimer() {
+
+  clearTimeout(silenceTimer);
+
+  silenceTimer = setTimeout(() => {
+
+    if (recognition) {
+
+      try {
+        recognition.stop();
+      } catch (e) {}
+    }
+
+  }, 15000);
+}
+
+$("micButton").onclick = () => {
+
+  if (busy || checkingMic) return;
+
+  if (recognition) {
+
+    try {
+      recognition.stop();
+    } catch (e) {}
+
+    return;
+  }
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+
+    $("micStatus").textContent =
+      "음성 인식 미지원 브라우저입니다. Chrome을 사용하세요.";
+
+    return;
+  }
+
+  if (!window.isSecureContext) {
+
+    $("micStatus").textContent =
+      "HTTPS 환경에서 실행하세요.";
+
+    return;
+  }
+
+  const r = new SpeechRecognition();
+
+  recognition = r;
+
+  r.lang = LOCALES[$("sourceLang").value];
+
+  r.continuous = true;
+  r.interimResults = true;
+  r.maxAlternatives = 1;
+
+  let finalText = "";
+  let failed = false;
+
+  $("sourceLang").disabled = true;
+  $("targetLang").disabled = true;
+  $("sourceText").readOnly = true;
+
+  r.onstart = () => {
+
+    $("micButton").classList.add("recording");
+
+    $("micStatus").textContent =
+      "음성 인식 중... 다시 누르면 종료합니다.";
+
+    $("sourceText").value = "";
+    $("translatedText").value = "";
+
+    resetSilenceTimer();
+  };
+
+  r.onresult = event => {
+
+    let interim = "";
+    let confirmed = "";
+
+    for (let i = 0; i < event.results.length; i++) {
+
+      const transcript =
+        event.results[i][0].transcript;
+
+      if (event.results[i].isFinal) {
+
+        confirmed += transcript + " ";
+
+      } else {
+
+        interim += transcript;
+      }
+    }
+
+    finalText = confirmed.trim();
+
+    $("sourceText").value = finalText;
+
+    $("interimText").textContent =
+      interim || "확정된 음성 인식 결과를 반영했습니다.";
+
+    resetSilenceTimer();
+  };
+
+  r.onerror = event => {
+
+    failed = true;
+
+    const messages = {
+
+      "not-allowed":
+        "마이크 권한이 제한되었습니다. 브라우저 사이트 권한을 확인하세요.",
+
+      "no-speech":
+        "음성이 감지되지 않았습니다.",
+
+      "audio-capture":
+        "마이크 장치를 찾을 수 없습니다.",
+
+      "network":
+        "음성 인식 서버 연결에 실패했습니다.",
+
+      "service-not-allowed":
+        "음성 인식 서비스 사용이 제한되었습니다."
+    };
+
+    $("micStatus").textContent =
+      messages[event.error] ||
+      "음성 인식 오류: " + event.error;
+  };
+
+  r.onend = () => {
+
+    clearTimeout(silenceTimer);
+
+    recognition = null;
+
+    $("micButton").classList.remove("recording");
+
+    $("sourceLang").disabled = false;
+    $("targetLang").disabled = false;
+    $("sourceText").readOnly = false;
+
+    $("interimText").textContent =
+      "음성 인식 종료";
+
+    if (!failed) {
+
+      $("micStatus").textContent = finalText
+        ? "음성 인식 완료"
+        : "인식된 음성이 없습니다.";
+    }
+
+    if (finalText.trim()) {
+
+      translate();
+    }
+  };
+
+  try {
+
+    r.start();
+
+  } catch (e) {
+
+    recognition = null;
+
+    $("sourceLang").disabled = false;
+    $("targetLang").disabled = false;
+    $("sourceText").readOnly = false;
+
+    $("micStatus").textContent =
+      "마이크를 시작할 수 없습니다.";
+  }
+};
+
+// ================================
+// 음성 재생 TTS
+// ================================
+
+function speak(textId, langId) {
+
+  if (recognition) return;
+
+  if (!window.speechSynthesis) {
+
+    return status(
+      "translateStatus",
+      "음성 재생을 지원하지 않는 환경입니다.",
+      "error"
+    );
+  }
+
+  const text = $(textId).value.trim();
+
+  if (!text) return;
+
+  speechSynthesis.cancel();
+
+  const utterance =
+    new SpeechSynthesisUtterance(text);
+
+  utterance.lang =
+    LOCALES[$(langId).value];
+
+  utterance.rate = 0.95;
+
+  utterance.onerror = () => {
+
+    status(
+      "translateStatus",
+      "음성 재생에 실패했습니다.",
+      "error"
+    );
+  };
+
+  speechSynthesis.speak(utterance);
+}
+
+$("speakSource").onclick = () =>
+  speak("sourceText", "sourceLang");
+
+$("speakTarget").onclick = () =>
+  speak("translatedText", "targetLang");
+
+// ================================
+// 기타 기능
+// ================================
+
+$("sampleText").onclick = () => {
+
+  if (recognition || busy) return;
+
+  $("sourceText").value =
+    SAMPLES[$("sourceLang").value];
+
+  $("translatedText").value = "";
+};
+
+$("sourceText").oninput = () => {
+
+  $("translatedText").value = "";
+};
+
+$("clearText").onclick = () => {
+
+  if (recognition || busy) return;
+
+  $("sourceText").value = "";
+  $("translatedText").value = "";
+
+  $("interimText").textContent =
+    "실시간 음성 인식 결과가 표시됩니다.";
+
+  status("translateStatus", "번역 대기 중");
+};
+
+$("copyText").onclick = async () => {
+
+  if (!$("translatedText").value) return;
+
+  try {
+
+    await navigator.clipboard.writeText(
+      $("translatedText").value
+    );
+
+    status(
+      "translateStatus",
+      "번역문을 복사했습니다.",
+      "success"
+    );
+
+  } catch (e) {
+
+    $("translatedText").select();
+
+    status(
+      "translateStatus",
+      "Ctrl+C를 눌러 복사하세요."
+    );
+  }
+};
+
+// ================================
+// 번역 기록
+// ================================
+
+function renderHistory() {
+
+  const container = $("historyList");
+
+  container.replaceChildren();
+
+  if (!history.length) {
+
+    container.textContent =
+      "아직 번역 기록이 없습니다.";
+
+    return;
+  }
+
+  history.forEach(item => {
+
+    const div = document.createElement("div");
+
+    div.className = "history-item";
+
+    const title = document.createElement("strong");
+
+    title.textContent =
+      item.source + " → " + item.target +
+      " · " + item.engine;
+
+    const original = document.createElement("div");
+
+    original.textContent = item.text;
+
+    const translated = document.createElement("div");
+
+    translated.textContent = item.result;
+
+    div.append(title, original, translated);
+
+    container.appendChild(div);
+  });
+}
+
+$("clearHistory").onclick = () => {
+
+  history = [];
+
+  renderHistory();
+};
+
+window.addEventListener("pagehide", () => {
+
+  clearTimeout(silenceTimer);
+
+  if (recognition) {
+
+    try {
+      recognition.abort();
+    } catch (e) {}
+  }
+
+  if (window.speechSynthesis) {
+    speechSynthesis.cancel();
+  }
+});
+
+</script>
+
+</body>
+</html>
